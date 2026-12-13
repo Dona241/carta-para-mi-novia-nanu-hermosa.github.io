@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para vos ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink-blush:#F8D7E0;
+    --pink-soft:#F4B8CE;
+    --pink-medium:#E89BAF;
+    --pink-deep:#D4869B;
+    --pink-rose:#B96A82;
+    --cream:#FFF6EE;
+    --cream-warm:#FFF0E2;
+    --white:#FFFEFD;
+    --ink:#6B4A52;
+    --ink-soft:#9B7A82;
+    --cat-body:#c4c9d0;
+    --cat-dark:#a7adb5;
+    --cat-eye:#4a4f57;
+    --cat-cheek:#f3b8c4;
+    --shadow:rgba(170,80,100,.18);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+
+  body{
+    font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 20%, #FFE3EC 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, #FFEEDF 0%, transparent 45%),
+      linear-gradient(160deg, #FFF6F0 0%, #FFEAF1 55%, #FFF3E8 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- floating hearts + cats background ---------- */
+  .hearts-bg{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    overflow:hidden;
+  }
+  .float-heart,.float-cat{
+    position:absolute;
+    bottom:-50px;
+    opacity:0;
+    animation:floatUp linear infinite;
+    will-change:transform,opacity;
+  }
+  .float-heart{
+    color:var(--pink-medium);
+    text-shadow:0 2px 4px rgba(212,134,155,.15);
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) rotate(0deg) scale(1);opacity:0}
+    10%{opacity:var(--maxop,.5)}
+    90%{opacity:var(--maxop,.5)}
+    100%{transform:translateY(-112vh) rotate(40deg) scale(1.1);opacity:0}
+  }
+
+  /* ---------- layout ---------- */
+  .stage{
+    position:relative;
+    z-index:1;
+    max-width:620px;
+    margin:0 auto;
+    padding:clamp(28px,7vw,56px) clamp(18px,5vw,28px) 80px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .intro{
+    text-align:center;
+    margin-bottom:clamp(14px,4vw,24px);
+    opacity:0;
+    transform:translateY(14px);
+    animation:fadeUp 1s ease .2s forwards;
+  }
+  /* cat photo slots: drop pusheen.png next to the HTML to replace the drawn cats */
+  .cat-slot{position:relative;display:inline-block;line-height:0}
+  .cat-slot > svg{display:block;width:100%;height:auto}
+  .cat-slot > img.cat-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+  .cat-intro{
+    display:block;
+    margin:0 auto 6px;
+    width:clamp(56px,16vw,72px);
+    height:auto;
+  }
+  .intro .hello{
+    font-family:'Fredoka',sans-serif;
+    font-size:clamp(1.7rem,6.5vw,2.3rem);
+    color:var(--pink-rose);
+    line-height:1.2;
+    font-weight:600;
+  }
+  .intro .sub{
+    font-size:clamp(.85rem,3.2vw,1rem);
+    color:var(--ink-soft);
+    margin-top:6px;
+    letter-spacing:.02em;
+    font-weight:600;
+  }
+
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+  /* ---------- envelope scene (single paper grows out) ---------- */
+  .envelope-scene{
+    position:relative;
+    width:100%;
+    min-height:clamp(290px,62vw,340px);
+    perspective:1100px;
+    transition:min-height 1.05s cubic-bezier(.22,.61,.36,1);
+  }
+
+  .envelope{
+    position:absolute;
+    top:8px;
+    left:50%;
+    transform:translateX(-50%);
+    width:min(330px,82vw);
+    height:min(228px,57vw);
+    transform-style:preserve-3d;
+    cursor:pointer;
+    filter:drop-shadow(0 22px 26px rgba(170,80,100,.28));
+    transition:opacity .7s ease, transform .7s ease;
+    z-index:20;
+  }
+  .envelope:hover{transform:translateX(-50%) translateY(-4px)}
+  .envelope:active{transform:translateX(-50%) translateY(-1px) scale(.99)}
+  .envelope.gone{
+    opacity:0;
+    transform:translateX(-50%) scale(.82);
+    pointer-events:none;
+  }
+
+  .env-back{
+    position:absolute;inset:0;
+    background:linear-gradient(135deg,#F0A6BD 0%,#D4869B 100%);
+    border-radius:8px;
+  }
+
+  /* faint hint of paper sitting inside, visible only behind the flap gap */
+  .env-paper-hint{
+    position:absolute;
+    top:8%;left:8%;
+    width:84%;height:80%;
+    background:linear-gradient(180deg,#FFFDF8,#FFF2E6);
+    border-radius:4px;
+    z-index:2;
+    opacity:.9;
+  }
+
+  .env-pocket{
+    position:absolute;inset:0;
+    background:linear-gradient(160deg,#ECA0B6 0%,#D4869B 100%);
+    clip-path:polygon(0 100%, 0 36%, 50% 72%, 100% 36%, 100% 100%);
+    z-index:3;
+    border-radius:8px;
+  }
+  .env-pocket::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 40%);
+    clip-path:polygon(0 100%, 0 36%, 50% 72%, 100% 36%, 100% 100%);
+  }
+
+  .env-flap{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:72%;
+    background:linear-gradient(160deg,#F4B8CE 0%,#E89BAF 100%);
+    clip-path:polygon(0 0, 100% 0, 50% 72%);
+    transform-origin:top center;
+    transform:rotateX(0deg);
+    transition:transform .9s cubic-bezier(.5,.05,.25,1), z-index 0s linear .45s;
+    z-index:4;
+    border-radius:8px 8px 0 0;
+  }
+  .envelope.opened .env-flap{
+    transform:rotateX(178deg);
+    z-index:1;
+  }
+
+  .env-seal{
+    position:absolute;
+    top:34%;left:50%;
+    width:clamp(46px,13vw,58px);height:clamp(46px,13vw,58px);
+    transform:translate(-50%,-50%) scale(1) rotate(-6deg);
+    background:radial-gradient(circle at 35% 30%,#E07B96,#B8546E);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#FFE7EE;
+    font-size:clamp(1.1rem,4vw,1.5rem);
+    z-index:5;
+    box-shadow:0 4px 10px rgba(150,50,70,.4), inset 0 -3px 6px rgba(0,0,0,.15), inset 0 3px 5px rgba(255,255,255,.25);
+    transition:transform .45s ease, opacity .45s ease;
+    cursor:pointer;
+  }
+  .envelope.opened .env-seal{
+    opacity:0;
+    transform:translate(-50%,-50%) scale(.4) rotate(20deg);
+  }
+
+  .tap-hint{
+    position:absolute;
+    top:clamp(252px,58vw,286px);
+    left:50%;
+    transform:translateX(-50%);
+    width:100%;
+    text-align:center;
+    font-size:clamp(.9rem,3.6vw,1.05rem);
+    color:var(--pink-rose);
+    letter-spacing:.02em;
+    font-weight:700;
+    opacity:.9;
+    z-index:20;
+    animation:breathe 2.6s ease-in-out infinite;
+    transition:opacity .6s ease;
+  }
+  .envelope.opened ~ .tap-hint,
+  .tap-hint.gone{opacity:0}
+  @keyframes breathe{
+    0%,100%{opacity:.55;transform:translateX(-50%) translateY(0)}
+    50%{opacity:1;transform:translateX(-50%) translateY(-3px)}
+  }
+
+  /* ---------- the letter paper (grows out of the envelope) ---------- */
+  .letter-paper{
+    position:absolute;
+    top:34px;
+    left:50%;
+    width:min(460px,90vw);
+    transform:translateX(-50%) translateY(34px) scale(.2);
+    transform-origin:top center;
+    opacity:0;
+    z-index:30;
+    background:linear-gradient(180deg,#FFFEFB 0%,#FFF5EC 100%);
+    border-radius:18px;
+    padding:clamp(24px,6.5vw,40px) clamp(22px,6vw,36px) clamp(20px,5vw,30px);
+    box-shadow:0 24px 50px -22px rgba(170,80,100,.30), 0 2px 0 rgba(255,255,255,.6) inset;
+    transition:transform 1.2s cubic-bezier(.22,.61,.36,1), opacity .55s ease;
+    pointer-events:none;
+  }
+  .letter-paper.show{
+    transform:translateX(-50%) translateY(0) scale(1);
+    opacity:1;
+    pointer-events:auto;
+  }
+  .letter-paper::before{
+    content:"";
+    position:absolute;
+    inset:12px;
+    border:1.5px dashed rgba(212,134,155,.30);
+    border-radius:12px;
+    pointer-events:none;
+  }
+  .letter-paper::after{
+    content:"♡";
+    position:absolute;
+    top:-13px;left:50%;
+    transform:translateX(-50%);
+    background:var(--cream);
+    color:var(--pink-medium);
+    font-size:1.3rem;
+    padding:0 10px;
+  }
+
+  .cat-top{
+    display:block;
+    margin:0 auto 10px;
+    width:clamp(54px,15vw,68px);
+    height:auto;
+  }
+  .cat-sig{
+    display:block;
+    margin:8px 0 0 auto;
+    width:clamp(40px,11vw,50px);
+    height:auto;
+  }
+
+  .letter-paper .greeting{
+    font-family:'Fredoka',sans-serif;
+    font-size:clamp(1.25rem,5vw,1.6rem);
+    color:var(--pink-rose);
+    text-align:center;
+    margin-bottom:12px;
+    font-weight:600;
+  }
+
+  .letter-paper .body p{
+    font-size:clamp(.98rem,3.8vw,1.08rem);
+    line-height:1.8;
+    color:var(--ink);
+    margin-bottom:13px;
+    text-align:left;
+    font-weight:400;
+  }
+  .letter-paper .body p:last-child{
+    font-weight:700;
+    color:var(--pink-rose);
+    text-align:center;
+    margin-top:6px;
+  }
+
+  .letter-paper .signature{
+    margin-top:18px;
+    text-align:right;
+    font-family:'Fredoka',sans-serif;
+    font-size:clamp(1.15rem,4.6vw,1.5rem);
+    color:var(--pink-deep);
+    font-weight:600;
+  }
+
+  /* ---------- checklist section ---------- */
+  .attempts{
+    width:100%;
+    margin-top:clamp(30px,7vw,46px);
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity .9s ease .15s, transform .9s ease .15s;
+    pointer-events:none;
+  }
+  .attempts.show{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+
+  .cat-h{
+    display:block;
+    margin:0 auto 8px;
+    width:clamp(50px,13.5vw,62px);
+    height:auto;
+  }
+  .attempts h2{
+    font-family:'Fredoka',sans-serif;
+    font-size:clamp(1.45rem,6vw,2rem);
+    color:var(--pink-rose);
+    text-align:center;
+    font-weight:700;
+    line-height:1.25;
+  }
+  .attempts .tagline{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:clamp(.85rem,3.2vw,.98rem);
+    margin-top:6px;
+    margin-bottom:22px;
+    letter-spacing:.02em;
+    font-weight:600;
+  }
+
+  .progress-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    margin-bottom:24px;
+  }
+  .progress-pips{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    justify-content:center;
+    max-width:300px;
+  }
+  .pip{
+    width:14px;height:14px;
+    border-radius:50%;
+    background:rgba(212,134,155,.22);
+    display:flex;align-items:center;justify-content:center;
+    transition:all .4s ease;
+  }
+  .pip.on{
+    background:var(--pink-medium);
+    box-shadow:0 0 0 3px rgba(232,155,175,.25);
+    transform:scale(1.12);
+  }
+  .progress-msg{
+    font-size:clamp(.9rem,3.4vw,1rem);
+    color:var(--pink-rose);
+    font-weight:800;
+    min-height:1.2em;
+    transition:opacity .3s ease;
+  }
+
+  .checklist{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .check-item{
+    position:relative;
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    background:rgba(255,255,255,.72);
+    border:1.5px solid rgba(232,155,175,.28);
+    border-radius:14px;
+    padding:14px 16px;
+    cursor:pointer;
+    transition:all .35s ease;
+    backdrop-filter:blur(2px);
+  }
+  .check-item:hover{
+    border-color:var(--pink-medium);
+    background:rgba(255,255,255,.92);
+    transform:translateY(-2px);
+    box-shadow:0 8px 18px -10px var(--shadow);
+  }
+  .check-item input{
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+  }
+  .check-box{
+    flex:0 0 auto;
+    width:30px;height:30px;
+    border-radius:50%;
+    border:2px solid var(--pink-medium);
+    background:rgba(255,255,255,.9);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;
+    font-size:.95rem;
+    transition:all .35s cubic-bezier(.34,1.56,.64,1);
+    margin-top:1px;
+  }
+  .check-item input:checked + .check-box{
+    background:linear-gradient(135deg,var(--pink-medium),var(--pink-deep));
+    border-color:var(--pink-deep);
+    transform:scale(1.08);
+    box-shadow:0 0 0 4px rgba(232,155,175,.22);
+  }
+  .check-box .h{
+    opacity:0;
+    transform:scale(.4);
+    transition:opacity .25s ease .1s, transform .35s cubic-bezier(.34,1.56,.64,1) .1s;
+  }
+  .check-item input:checked + .check-box .h{
+    opacity:1;
+    transform:scale(1);
+  }
+  .check-text{
+    font-size:clamp(.93rem,3.5vw,1.02rem);
+    line-height:1.55;
+    color:var(--ink);
+    transition:color .3s ease;
+    font-weight:400;
+  }
+  .check-item input:checked ~ .check-text{
+    color:var(--ink-soft);
+    text-decoration:line-through;
+    text-decoration-color:rgba(180,106,130,.45);
+  }
+
+  /* little cat burst when checking */
+  .burst{
+    position:absolute;
+    pointer-events:none;
+    left:14px;
+    top:8px;
+    width:24px;
+    height:20px;
+    animation:burst .85s ease-out forwards;
+  }
+  @keyframes burst{
+    0%{opacity:1;transform:translate(0,0) scale(.5) rotate(-8deg)}
+    100%{opacity:0;transform:translate(var(--bx),var(--by)) scale(1.15) rotate(12deg)}
+  }
+
+  .cat-sleep{
+    display:block;
+    margin:14px auto 0;
+    width:clamp(76px,21vw,96px);
+    height:auto;
+  }
+  .closing-note{
+    margin-top:14px;
+    text-align:center;
+    font-family:'Fredoka',sans-serif;
+    font-size:clamp(1rem,4.2vw,1.25rem);
+    color:var(--pink-rose);
+    line-height:1.5;
+    padding:16px 14px;
+    border-top:1px dashed rgba(212,134,155,.3);
+    border-bottom:1px dashed rgba(212,134,155,.3);
+    font-weight:500;
+  }
+
+  .footer-heart{
+    text-align:center;
+    margin-top:30px;
+    color:var(--pink-soft);
+    font-size:1.05rem;
+    letter-spacing:.3em;
+    opacity:.7;
+    font-weight:700;
+  }
+
+  /* small screens tweaks */
+  @media (max-width:420px){
+    .letter-paper .body p{line-height:1.72}
+    .check-item{padding:12px 13px;gap:11px}
+    .check-box{width:27px;height:27px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .float-heart,.float-cat{animation:none;display:none}
+    .tap-hint{animation:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+  
+
+  <div class="hearts-bg" id="heartsBg" aria-hidden="true"></div>
+
+  <main class="stage">
+    <div class="intro">
+      <span class="cat-slot cat-intro" data-img="pusheen.png"><svg class="cat" aria-hidden="true"><use href="#pusheen"></use></svg></span>
+      <div class="hello">Para tu</div>
+      <div class="sub">mira mi amor</div>
+    </div>
+
+    <!-- ENVELOPE + LETTER (un solo papel que sale y crece) -->
+    <section class="envelope-scene" id="scene" aria-label="Sobre con carta">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Abrir el sobre">
+        <div class="env-back"></div>
+        <div class="env-paper-hint"></div>
+        <div class="env-pocket"></div>
+        <div class="env-flap"></div>
+        <div class="env-seal" id="seal">♡</div>
+      </div>
+      <p class="tap-hint" id="tapHint">toka la carta para abrirla</p>
+
+      <article class="letter-paper" id="letterPaper">
+        <span class="cat-slot cat-top" data-img="pusheen-corazon.png"><svg class="cat" aria-hidden="true"><use href="#pusheen-heart"></use></svg></span>
+        <div class="greeting">Mi amor,</div>
+        <div class="body">
+          <p>nu kiero que sintamos que tenemos que forzarnos a no hablar o dejar de mandarnos cosas que nos gustan para  k dejemos de depender</p>
+          <p>es lindo que compartamos cosas, pero tambien kiero k podamos disfrutar de nuestras cosas por separado sin sentir k tenemos que estar pendientes del otro</p>
+          <p>kiero que podamos hacer nuestras cosas tranquilos, y después compartir lo que hicimos, sin ke eso signifique que nos queremos menos o que nos estamos alejando :'c</p>
+          <p>nu necesitamos dejarnos de ver para aprender a pasarla bien estando solos, no tenemos k convertirlo en algo que tenemos que esperar para sentirnos bien, sino en un momento compartido que significa muxo para nosotros porque nuestra presencia es valiosa e importante</p>
+          <p>nu tenemos que solucionar esto dejando de hacer cosas que nos gustan de la relación. pudemos seguir viendonos seguido, hablarnos, mandarnos cosas y tener momentos juntos.
+la idea está en k cuando no estamos juntos, ninguno sienta que nuestro día queda incompleto hasta que el otro vuelva :c
+y eso lo hacemos de a pokito, no forzandonos a evitar algunas cosas</p>
+          <p>quiero que podamos acompañarnos a crecer sin dejar de compartir nuestra vida juntos :3</p>
+        </div>
+        <div class="signature">con musho amor ♡</div>
+        <span class="cat-slot cat-sig" data-img="pusheen.png"><svg class="cat" aria-hidden="true"><use href="#pusheen"></use></svg></span>
+      </article>
+    </section>
+
+    <!-- CHECKLIST -->
+    <section class="attempts" id="attempts">
+      <span data-img="pusheen-corazon.png"><svg class="cat" aria-hidden="true"><use href="#pusheen-heart"></use></svg></span>
+      <h2>cositas que podemos intentar en vez de forzarnos a no hablar</h2>
+      <p class="tagline">no son "reglas", solo kositas acompañarnos mejor</p>
+
+      <div class="progress-wrap">
+        <div class="progress-pips" id="pips"></div>
+        <div class="progress-msg" id="progressMsg">apenas empezamush ♡</div>
+      </div>
+
+      <ul class="checklist" id="checklist"></ul>
+
+      <span class="cat-slot cat-sleep" data-img="pusheen-durmiendo.png"><svg class="cat" aria-hidden="true"><use href="#pusheen-sleep"></use></svg></span>
+      <div class="closing-note">ke crecer cada uno nu nos aleje, sino que nos haga encontrarnos siempre con algo nuevo para contarnos :3</div>
+      <div class="footer-heart">♡ · ♡ · ♡</div>
+    </section>
+  </main>
+
+<script>
+(function(){
+  var SVGNS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- cat photos ----------
+     Drop a file named "pusheen.png" next to this HTML and it replaces the
+     drawn cats in the 5 main spots. Optional pose-specific files:
+       pusheen-corazon.png   -> the two "heart" spots (letter top, checklist title)
+       pusheen-durmiendo.png -> the sleeping cat by the closing note
+     If a pose file is missing it falls back to pusheen.png, then to the SVG. */
+  function setupCatPhotos(){
+    document.querySelectorAll('.cat-slot[data-img]').forEach(function(slot){
+      var img = document.createElement('img');
+      img.className = 'cat-photo';
+      img.alt = '';
+      img.onerror = function(){
+        if(/pusheen\.png$/.test(img.getAttribute('src') || '')){ img.remove(); return; }
+        img.setAttribute('src','pusheen.png');
+      };
+      img.setAttribute('src', slot.getAttribute('data-img'));
+      slot.appendChild(img);
+    });
+  }
+  setupCatPhotos();
+
+  /* ---------- floating hearts + tiny cats background ---------- */
+  var bg = document.getElementById('heartsBg');
+  var hearts = ['♡','♥','❀'];
+  var HEART_COUNT = 13;
+  var CAT_COUNT = 5;
+  function rand(min,max){ return min + Math.random()*(max-min); }
+
+  for(var i=0;i<HEART_COUNT;i++){
+    var s = document.createElement('span');
+    s.className = 'float-heart';
+    s.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+    var size = rand(10,30);
+    s.style.fontSize = size+'px';
+    s.style.left = (Math.random()*100)+'%';
+    var dur = rand(12,26);
+    s.style.animationDuration = dur+'s';
+    s.style.animationDelay = (-Math.random()*dur)+'s';
+    s.style.setProperty('--maxop', rand(0.22,0.6).toFixed(2));
+    bg.appendChild(s);
+  }
+  for(var c=0;c<CAT_COUNT;c++){
+    var svg = document.createElementNS(SVGNS,'svg');
+    svg.setAttribute('class','float-cat');
+    svg.setAttribute('viewBox','0 0 60 50');
+    svg.setAttribute('aria-hidden','true');
+    var w = rand(18,30);
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', w*50/60);
+    svg.style.left = (Math.random()*100)+'%';
+    var dur = rand(16,30);
+    svg.style.animationDuration = dur+'s';
+    svg.style.animationDelay = (-Math.random()*dur)+'s';
+    svg.style.setProperty('--maxop', rand(0.18,0.4).toFixed(2));
+    var use = document.createElementNS(SVGNS,'use');
+    use.setAttribute('href','#cathead');
+    svg.appendChild(use);
+    bg.appendChild(svg);
+  }
+
+  /* ---------- envelope open: single paper grows out ---------- */
+  var envelope = document.getElementById('envelope');
+  var scene = document.getElementById('scene');
+  var letterPaper = document.getElementById('letterPaper');
+  var tapHint = document.getElementById('tapHint');
+  var attempts = document.getElementById('attempts');
+  var opened = false;
+
+  function fitSceneToLetter(){
+    // measure the paper's natural (unscaled) height and make room for it.
+    // only called when opening (and on resize afterwards) so the scene
+    // stays small (envelope-sized) until the letter actually comes out.
+    var h = letterPaper.offsetHeight;
+    if(h > 0){ scene.style.minHeight = (h + 70) + 'px'; }
+  }
+
+  function openEnvelope(){
+    if(opened) return;
+    opened = true;
+    envelope.classList.add('opened');
+    envelope.setAttribute('aria-label','Sobre abierto');
+    fitSceneToLetter();
+
+    // paper grows out of the envelope
+    setTimeout(function(){ letterPaper.classList.add('show'); }, 480);
+
+    // envelope + hint fade away as the paper takes over
+    setTimeout(function(){
+      envelope.classList.add('gone');
+      tapHint.classList.add('gone');
+    }, 1000);
+
+    // reveal the checklist and bring the letter into view
+    setTimeout(function(){
+      attempts.classList.add('show');
+      letterPaper.scrollIntoView({behavior:'smooth', block:'start'});
+    }, 1850);
+  }
+  envelope.addEventListener('click', openEnvelope);
+  envelope.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openEnvelope(); }
+  });
+
+  // keep scene height correct on resize after opening
+  window.addEventListener('resize', function(){ if(opened) fitSceneToLetter(); });
+
+  /* ---------- checklist ---------- */
+  var items = [
+    "tener hobbies y actividades individuales que disfrutemos por nuestra cuenta (por ejemplo te gudta ver pelis o sino tocar guitarra)",
+    "de apoko aprender a concentrarnos en nuestras actividades sin estar pendientes de si el otro está (pur ejemplo interrumpir una partida o vidio para ver si estamos conectados) (este va mas para mi lapu JKSJSK)",
+    "nu dejar nuestras actividades si el otro esta disponible(pur ejemplo si ibamos a estudiar, lo hacemos y despues hablamos) (que difisil 💔)",
+    "si uno tarda en responder, no asociarlo a algo malo y nu kedarnos esperando; solo seguir con lo ke ya estabamos haciendo hasta que pudamos hablar",
+    "kompartir nuestros logros y experiensias sin ke se sienta una obligacion (y alegrarnos por lo k hace cada uno)",
+    "cuamdo tengamos ganas de hablar, hacerlo sin miedo o culpa, pero sin sentir que necesitamos seguir la conversacion para seguir con el dia biem",
+    "acordarnos k podemos extrañarnos y al mismo tiempo poder hacer nuestras cosas i seguir con nuestru dia"
+  ];
+
+  var STORAGE_KEY = 'carta_intentos_v2';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e){ saved = {}; }
+
+  var list = document.getElementById('checklist');
+  var pipsWrap = document.getElementById('pips');
+  var progressMsg = document.getElementById('progressMsg');
+
+  var pips = [];
+  items.forEach(function(_, i){
+    var p = document.createElement('span');
+    p.className = 'pip';
+    pipsWrap.appendChild(p);
+    pips.push(p);
+  });
+
+  function progressMessage(done, total){
+    if(done === 0) return 'apenas empezamush ♡';
+    if(done === total) return 'lo hacemos juntos ♡';
+    if(done <= Math.ceil(total/3)) return 'vamos de apokito ♡';
+    if(done <= Math.ceil(total*2/3)) return 'ya kasi♡';
+    return 'ya pokooo ♡';
+  }
+
+  function updateProgress(){
+    var done = items.reduce(function(acc, _, i){ return acc + (saved[i] ? 1 : 0); }, 0);
+    pips.forEach(function(p, i){ p.classList.toggle('on', !!saved[i]); });
+    progressMsg.textContent = progressMessage(done, items.length) + '  ·  ' + done + '/' + items.length;
+  }
+
+  function makeCatBurst(){
+    var svg = document.createElementNS(SVGNS,'svg');
+    svg.setAttribute('class','burst');
+    svg.setAttribute('viewBox','0 0 60 50');
+    svg.setAttribute('aria-hidden','true');
+    var use = document.createElementNS(SVGNS,'use');
+    use.setAttribute('href','#cathead');
+    svg.appendChild(use);
+    return svg;
+  }
+
+  items.forEach(function(text, i){
+    var li = document.createElement('li');
+    li.className = 'check-item';
+    var id = 'intent_'+i;
+    li.innerHTML =
+      '<input type="checkbox" id="'+id+'"'+(saved[i]?' checked':'')+'>'+
+      '<span class="check-box"><span class="h">♥</span></span>'+
+      '<span class="check-text"></span>';
+    li.querySelector('.check-text').textContent = text;
+    list.appendChild(li);
+
+    var input = li.querySelector('input');
+    function fireChange(){
+      saved[i] = input.checked;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch(e){}
+      updateProgress();
+      if(input.checked){
+        var b = makeCatBurst();
+        var bx = (Math.random()*50 - 20);
+        var by = -(22 + Math.random()*30);
+        b.style.setProperty('--bx', bx+'px');
+        b.style.setProperty('--by', by+'px');
+        li.appendChild(b);
+        setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, 900);
+      }
+    }
+    input.addEventListener('change', fireChange);
+    // input has pointer-events:none, so the whole row toggles it
+    li.addEventListener('click', function(e){
+      if(e.target === input) return;
+      input.checked = !input.checked;
+      fireChange();
+    });
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
